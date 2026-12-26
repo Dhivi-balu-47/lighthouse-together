@@ -87,5 +87,167 @@ void main() {
         );
       },
     );
-  });
+
+    test(
+      'when a late joiner watches then current room and participant state arrives',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+
+        final snapshot = await endpoints.lighthouse
+            .watchLobby(
+              sessionBuilder,
+              host.room.id!,
+              player.participant.id!,
+            )
+            .first;
+
+        expect(snapshot.room?.state, LighthouseRoomState.waiting);
+        expect(
+          snapshot.participants.map((participant) => participant.nickname),
+          ['Harper', 'Sam'],
+        );
+      },
+    );
+
+    test(
+      'when the host starts then all lobby stream subscribers receive live state',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+        final stream = endpoints.lighthouse.watchLobby(
+          sessionBuilder,
+          host.room.id!,
+          player.participant.id!,
+        );
+        final expectation = expectLater(
+          stream.take(2),
+          emitsInOrder([
+            isA<LighthouseLobbySnapshot>().having(
+              (snapshot) => snapshot.room?.state,
+              'initial state',
+              LighthouseRoomState.waiting,
+            ),
+            isA<LighthouseLobbySnapshot>().having(
+              (snapshot) => snapshot.room?.state,
+              'updated state',
+              LighthouseRoomState.live,
+            ),
+          ]),
+        );
+        await flushEventQueue();
+
+        await endpoints.lighthouse.startRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+        await expectation;
+      },
+    );
+
+    test(
+      'when a player tries host controls then server rejects the request',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+
+        await expectLater(
+          endpoints.lighthouse.startRoom(
+            sessionBuilder,
+            host.room.id!,
+            player.participant.id!,
+            host.hostToken!,
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'notRoomHost',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'when the host ends the room then the ended state is broadcast',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+        final stream = endpoints.lighthouse.watchLobby(
+          sessionBuilder,
+          host.room.id!,
+          player.participant.id!,
+        );
+        final expectation = expectLater(
+          stream.take(2),
+          emitsInOrder([
+            isA<LighthouseLobbySnapshot>().having(
+              (snapshot) => snapshot.room?.state,
+              'initial state',
+              LighthouseRoomState.waiting,
+            ),
+            isA<LighthouseLobbySnapshot>().having(
+              (snapshot) => snapshot.room?.state,
+              'ended state',
+              LighthouseRoomState.ended,
+            ),
+          ]),
+        );
+        await flushEventQueue();
+
+        await endpoints.lighthouse.endRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+        await expectation;
+        await expectLater(
+          endpoints.lighthouse.joinRoom(
+            sessionBuilder,
+            host.room.code,
+            'Late arrival',
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'roomEnded',
+            ),
+          ),
+        );
+      },
+    );
+  }, rollbackDatabase: RollbackDatabase.disabled);
 }

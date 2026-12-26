@@ -1,0 +1,4 @@
+class: LighthouseLobbySnapshot
+fields:
+  room: LighthouseRoom?
+  participants: List<LighthouseParticipant>

@@ -17,10 +17,16 @@ import 'package:lighthouse_ai_server/src/generated/commonlight/contribution.dart
     as _igjy1vpz;
 import 'package:lighthouse_ai_server/src/generated/commonlight/lighthouse_join_result.dart'
     as _i6adgbjv;
+import 'package:lighthouse_ai_server/src/generated/commonlight/lighthouse_lobby_snapshot.dart'
+    as _i2sht90v;
 import 'package:lighthouse_ai_server/src/generated/commonlight/room_member.dart'
     as _iq5m9qzb;
 import 'package:lighthouse_ai_server/src/generated/commonlight/session_room.dart'
     as _i2ly3plg;
+import 'package:lighthouse_ai_server/src/generated/future_calls.dart'
+    as _i4errewi;
+import 'package:lighthouse_ai_server/src/generated/future_calls_generated_models/lighthouse_room_cleanup_future_call_delete_ended_room_model.dart'
+    as _iw8z40ve;
 import 'package:lighthouse_ai_server/src/generated/greetings/greeting.dart'
     as _i29wyvxx;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -162,6 +168,8 @@ void withServerpod(
 }
 
 class TestEndpoints {
+  late final futureCalls = _FutureCalls();
+
   late final _EmailIdpEndpoint emailIdp;
 
   late final _JwtRefreshEndpoint jwtRefresh;
@@ -201,6 +209,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
   }
+}
+
+class _FutureCalls {
+  late final lighthouseRoomCleanup = _LighthouseRoomCleanupFutureCall();
 }
 
 class _EmailIdpEndpoint {
@@ -912,6 +924,117 @@ class _LighthouseEndpoint {
       }
     });
   }
+
+  _ida.Stream<_i2sht90v.LighthouseLobbySnapshot> watchLobby(
+    _ist.TestSessionBuilder sessionBuilder,
+    int roomId,
+    int participantId,
+  ) {
+    var _localTestStreamManager =
+        _ist.TestStreamManager<_i2sht90v.LighthouseLobbySnapshot>();
+    _ist.callStreamFunctionAndHandleExceptions(
+      () async {
+        var _localUniqueSession =
+            (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+              endpoint: 'lighthouse',
+              method: 'watchLobby',
+            );
+        var _localCallContext = await _endpointDispatch
+            .getMethodStreamCallContext(
+              createSessionCallback: (_) => _localUniqueSession,
+              endpointPath: 'lighthouse',
+              methodName: 'watchLobby',
+              arguments: {
+                'roomId': roomId,
+                'participantId': participantId,
+              },
+              requestedInputStreams: [],
+              serializationManager: _serializationManager,
+            );
+        await _localTestStreamManager.callStreamMethod(
+          _localCallContext,
+          _localUniqueSession,
+          {},
+        );
+      },
+      _localTestStreamManager.outputStreamController,
+    );
+    return _localTestStreamManager.outputStreamController.stream;
+  }
+
+  _ida.Future<_i2sht90v.LighthouseLobbySnapshot> startRoom(
+    _ist.TestSessionBuilder sessionBuilder,
+    int roomId,
+    int participantId,
+    String hostToken,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'lighthouse',
+            method: 'startRoom',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'lighthouse',
+          methodName: 'startRoom',
+          parameters: _ist.testObjectToJson({
+            'roomId': roomId,
+            'participantId': participantId,
+            'hostToken': hostToken,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i2sht90v.LighthouseLobbySnapshot>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i2sht90v.LighthouseLobbySnapshot> endRoom(
+    _ist.TestSessionBuilder sessionBuilder,
+    int roomId,
+    int participantId,
+    String hostToken,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'lighthouse',
+            method: 'endRoom',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'lighthouse',
+          methodName: 'endRoom',
+          parameters: _ist.testObjectToJson({
+            'roomId': roomId,
+            'participantId': participantId,
+            'hostToken': hostToken,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i2sht90v.LighthouseLobbySnapshot>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 }
 
 class _GreetingEndpoint {
@@ -953,5 +1076,26 @@ class _GreetingEndpoint {
         await _localUniqueSession.close();
       }
     });
+  }
+}
+
+class _LighthouseRoomCleanupFutureCall {
+  Future<void> deleteEndedRoom(
+    _ist.TestSessionBuilder sessionBuilder,
+    int roomId,
+  ) async {
+    var object = _iw8z40ve.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel(
+      roomId: roomId,
+    );
+    var _localUniqueSession =
+        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
+    try {
+      await _i4errewi.LighthouseRoomCleanupDeleteEndedRoomFutureCall().invoke(
+        _localUniqueSession,
+        object,
+      );
+    } finally {
+      await _localUniqueSession.close();
+    }
   }
 }

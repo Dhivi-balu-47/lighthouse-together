@@ -22,5 +22,8 @@ commonlight:
 lighthouse:
   - createRoom:
   - joinRoom:
+  - watchLobby:
+  - startRoom:
+  - endRoom:
 greeting:
   - hello:

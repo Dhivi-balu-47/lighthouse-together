@@ -21,16 +21,20 @@ import 'commonlight/commonlight_exception.dart' as _i88zfhvk;
 import 'commonlight/contribution.dart' as _ifs6knvf;
 import 'commonlight/lighthouse_exception.dart' as _i5qmoi70;
 import 'commonlight/lighthouse_join_result.dart' as _iw3n482h;
+import 'commonlight/lighthouse_lobby_snapshot.dart' as _iuoqr7m3;
 import 'commonlight/lighthouse_participant.dart' as _i8ucyvoc;
 import 'commonlight/lighthouse_room.dart' as _iy25nebg;
 import 'commonlight/lighthouse_room_state.dart' as _iiruk93x;
 import 'commonlight/room_member.dart' as _ie57aoyv;
 import 'commonlight/session_room.dart' as _ircv67x0;
+import 'future_calls_generated_models/lighthouse_room_cleanup_future_call_delete_ended_room_model.dart'
+    as _ikmvqs7o;
 import 'greetings/greeting.dart' as _izw8z7ou;
 export 'commonlight/commonlight_exception.dart';
 export 'commonlight/contribution.dart';
 export 'commonlight/lighthouse_exception.dart';
 export 'commonlight/lighthouse_join_result.dart';
+export 'commonlight/lighthouse_lobby_snapshot.dart';
 export 'commonlight/lighthouse_participant.dart';
 export 'commonlight/lighthouse_room.dart';
 export 'commonlight/lighthouse_room_state.dart';
@@ -55,21 +59,29 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ifs6knvf.Contribution>,
           _is.getType<_i5qmoi70.LighthouseException>,
           _is.getType<_iw3n482h.LighthouseJoinResult>,
+          _is.getType<_iuoqr7m3.LighthouseLobbySnapshot>,
           _is.getType<_i8ucyvoc.LighthouseParticipant>,
           _is.getType<_iy25nebg.LighthouseRoom>,
           _is.getType<_iiruk93x.LighthouseRoomState>,
           _is.getType<_ie57aoyv.RoomMember>,
           _is.getType<_ircv67x0.SessionRoom>,
+          _is.getType<
+            _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel
+          >,
           _is.getType<_izw8z7ou.Greeting>,
           _is.getType<_i88zfhvk.CommonlightException?>,
           _is.getType<_ifs6knvf.Contribution?>,
           _is.getType<_i5qmoi70.LighthouseException?>,
           _is.getType<_iw3n482h.LighthouseJoinResult?>,
+          _is.getType<_iuoqr7m3.LighthouseLobbySnapshot?>,
           _is.getType<_i8ucyvoc.LighthouseParticipant?>,
           _is.getType<_iy25nebg.LighthouseRoom?>,
           _is.getType<_iiruk93x.LighthouseRoomState?>,
           _is.getType<_ie57aoyv.RoomMember?>,
           _is.getType<_ircv67x0.SessionRoom?>,
+          _is.getType<
+            _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel?
+          >,
           _is.getType<_izw8z7ou.Greeting?>,
           _is.getType<List<_i8ucyvoc.LighthouseParticipant>>,
           _is.getType<List<_i8ucyvoc.LighthouseParticipant>?>,
@@ -88,11 +100,13 @@ class Protocol extends _is.DatabaseSerializationManager
           'Contribution',
           'LighthouseException',
           'LighthouseJoinResult',
+          'LighthouseLobbySnapshot',
           'LighthouseParticipant',
           'LighthouseRoom',
           'LighthouseRoomState',
           'RoomMember',
           'SessionRoom',
+          'LighthouseRoomCleanupFutureCallDeleteEndedRoomModel',
           'Greeting',
         ],
       );
@@ -248,6 +262,12 @@ class Protocol extends _is.DatabaseSerializationManager
           columnType: _isp.ColumnType.text,
           isNullable: false,
           dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'hostSecret',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
         ),
         _isp.ColumnDefinition(
           name: 'hostParticipantId',
@@ -488,6 +508,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iw3n482h.LighthouseJoinResult) {
       return _iw3n482h.LighthouseJoinResult.fromJson(data) as T;
     }
+    if (t == _iuoqr7m3.LighthouseLobbySnapshot) {
+      return _iuoqr7m3.LighthouseLobbySnapshot.fromJson(data) as T;
+    }
     if (t == _i8ucyvoc.LighthouseParticipant) {
       return _i8ucyvoc.LighthouseParticipant.fromJson(data) as T;
     }
@@ -502,6 +525,13 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _ircv67x0.SessionRoom) {
       return _ircv67x0.SessionRoom.fromJson(data) as T;
+    }
+    if (t == _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel) {
+      return _ikmvqs7o
+              .LighthouseRoomCleanupFutureCallDeleteEndedRoomModel.fromJson(
+            data,
+          )
+          as T;
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
@@ -527,6 +557,12 @@ class Protocol extends _is.DatabaseSerializationManager
               : null)
           as T;
     }
+    if (t == _is.getType<_iuoqr7m3.LighthouseLobbySnapshot?>()) {
+      return (data != null
+              ? _iuoqr7m3.LighthouseLobbySnapshot.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _is.getType<_i8ucyvoc.LighthouseParticipant?>()) {
       return (data != null
               ? _i8ucyvoc.LighthouseParticipant.fromJson(data)
@@ -548,6 +584,19 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_ircv67x0.SessionRoom?>()) {
       return (data != null ? _ircv67x0.SessionRoom.fromJson(data) : null) as T;
+    }
+    if (t ==
+        _is
+            .getType<
+              _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel?
+            >()) {
+      return (data != null
+              ? _ikmvqs7o
+                    .LighthouseRoomCleanupFutureCallDeleteEndedRoomModel.fromJson(
+                  data,
+                )
+              : null)
+          as T;
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
@@ -613,11 +662,14 @@ class Protocol extends _is.DatabaseSerializationManager
       _ifs6knvf.Contribution => 'Contribution',
       _i5qmoi70.LighthouseException => 'LighthouseException',
       _iw3n482h.LighthouseJoinResult => 'LighthouseJoinResult',
+      _iuoqr7m3.LighthouseLobbySnapshot => 'LighthouseLobbySnapshot',
       _i8ucyvoc.LighthouseParticipant => 'LighthouseParticipant',
       _iy25nebg.LighthouseRoom => 'LighthouseRoom',
       _iiruk93x.LighthouseRoomState => 'LighthouseRoomState',
       _ie57aoyv.RoomMember => 'RoomMember',
       _ircv67x0.SessionRoom => 'SessionRoom',
+      _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel =>
+        'LighthouseRoomCleanupFutureCallDeleteEndedRoomModel',
       _izw8z7ou.Greeting => 'Greeting',
       _ => null,
     };
@@ -644,6 +696,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'LighthouseException';
       case _iw3n482h.LighthouseJoinResult():
         return 'LighthouseJoinResult';
+      case _iuoqr7m3.LighthouseLobbySnapshot():
+        return 'LighthouseLobbySnapshot';
       case _i8ucyvoc.LighthouseParticipant():
         return 'LighthouseParticipant';
       case _iy25nebg.LighthouseRoom():
@@ -654,6 +708,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'RoomMember';
       case _ircv67x0.SessionRoom():
         return 'SessionRoom';
+      case _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel():
+        return 'LighthouseRoomCleanupFutureCallDeleteEndedRoomModel';
       case _izw8z7ou.Greeting():
         return 'Greeting';
     }
@@ -694,6 +750,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'LighthouseJoinResult') {
       return deserialize<_iw3n482h.LighthouseJoinResult>(data['data']);
     }
+    if (dataClassName == 'LighthouseLobbySnapshot') {
+      return deserialize<_iuoqr7m3.LighthouseLobbySnapshot>(data['data']);
+    }
     if (dataClassName == 'LighthouseParticipant') {
       return deserialize<_i8ucyvoc.LighthouseParticipant>(data['data']);
     }
@@ -708,6 +767,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'SessionRoom') {
       return deserialize<_ircv67x0.SessionRoom>(data['data']);
+    }
+    if (dataClassName ==
+        'LighthouseRoomCleanupFutureCallDeleteEndedRoomModel') {
+      return deserialize<
+        _ikmvqs7o.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel
+      >(data['data']);
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);

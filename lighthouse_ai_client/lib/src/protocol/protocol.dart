@@ -20,6 +20,7 @@ import 'commonlight/commonlight_exception.dart' as _i88zfhvk;
 import 'commonlight/contribution.dart' as _ifs6knvf;
 import 'commonlight/lighthouse_exception.dart' as _i5qmoi70;
 import 'commonlight/lighthouse_join_result.dart' as _iw3n482h;
+import 'commonlight/lighthouse_lobby_snapshot.dart' as _iuoqr7m3;
 import 'commonlight/lighthouse_participant.dart' as _i8ucyvoc;
 import 'commonlight/lighthouse_room.dart' as _iy25nebg;
 import 'commonlight/lighthouse_room_state.dart' as _iiruk93x;
@@ -30,6 +31,7 @@ export 'commonlight/commonlight_exception.dart';
 export 'commonlight/contribution.dart';
 export 'commonlight/lighthouse_exception.dart';
 export 'commonlight/lighthouse_join_result.dart';
+export 'commonlight/lighthouse_lobby_snapshot.dart';
 export 'commonlight/lighthouse_participant.dart';
 export 'commonlight/lighthouse_room.dart';
 export 'commonlight/lighthouse_room_state.dart';
@@ -55,6 +57,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ifs6knvf.Contribution>,
           _isc.getType<_i5qmoi70.LighthouseException>,
           _isc.getType<_iw3n482h.LighthouseJoinResult>,
+          _isc.getType<_iuoqr7m3.LighthouseLobbySnapshot>,
           _isc.getType<_i8ucyvoc.LighthouseParticipant>,
           _isc.getType<_iy25nebg.LighthouseRoom>,
           _isc.getType<_iiruk93x.LighthouseRoomState>,
@@ -65,6 +68,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ifs6knvf.Contribution?>,
           _isc.getType<_i5qmoi70.LighthouseException?>,
           _isc.getType<_iw3n482h.LighthouseJoinResult?>,
+          _isc.getType<_iuoqr7m3.LighthouseLobbySnapshot?>,
           _isc.getType<_i8ucyvoc.LighthouseParticipant?>,
           _isc.getType<_iy25nebg.LighthouseRoom?>,
           _isc.getType<_iiruk93x.LighthouseRoomState?>,
@@ -87,6 +91,7 @@ class Protocol extends _isc.SerializationManager
           'Contribution',
           'LighthouseException',
           'LighthouseJoinResult',
+          'LighthouseLobbySnapshot',
           'LighthouseParticipant',
           'LighthouseRoom',
           'LighthouseRoomState',
@@ -132,6 +137,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _iw3n482h.LighthouseJoinResult) {
       return _iw3n482h.LighthouseJoinResult.fromJson(data) as T;
     }
+    if (t == _iuoqr7m3.LighthouseLobbySnapshot) {
+      return _iuoqr7m3.LighthouseLobbySnapshot.fromJson(data) as T;
+    }
     if (t == _i8ucyvoc.LighthouseParticipant) {
       return _i8ucyvoc.LighthouseParticipant.fromJson(data) as T;
     }
@@ -168,6 +176,12 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_iw3n482h.LighthouseJoinResult?>()) {
       return (data != null
               ? _iw3n482h.LighthouseJoinResult.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iuoqr7m3.LighthouseLobbySnapshot?>()) {
+      return (data != null
+              ? _iuoqr7m3.LighthouseLobbySnapshot.fromJson(data)
               : null)
           as T;
     }
@@ -257,6 +271,7 @@ class Protocol extends _isc.SerializationManager
       _ifs6knvf.Contribution => 'Contribution',
       _i5qmoi70.LighthouseException => 'LighthouseException',
       _iw3n482h.LighthouseJoinResult => 'LighthouseJoinResult',
+      _iuoqr7m3.LighthouseLobbySnapshot => 'LighthouseLobbySnapshot',
       _i8ucyvoc.LighthouseParticipant => 'LighthouseParticipant',
       _iy25nebg.LighthouseRoom => 'LighthouseRoom',
       _iiruk93x.LighthouseRoomState => 'LighthouseRoomState',
@@ -288,6 +303,8 @@ class Protocol extends _isc.SerializationManager
         return 'LighthouseException';
       case _iw3n482h.LighthouseJoinResult():
         return 'LighthouseJoinResult';
+      case _iuoqr7m3.LighthouseLobbySnapshot():
+        return 'LighthouseLobbySnapshot';
       case _i8ucyvoc.LighthouseParticipant():
         return 'LighthouseParticipant';
       case _iy25nebg.LighthouseRoom():
@@ -333,6 +350,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'LighthouseJoinResult') {
       return deserialize<_iw3n482h.LighthouseJoinResult>(data['data']);
+    }
+    if (dataClassName == 'LighthouseLobbySnapshot') {
+      return deserialize<_iuoqr7m3.LighthouseLobbySnapshot>(data['data']);
     }
     if (dataClassName == 'LighthouseParticipant') {
       return deserialize<_i8ucyvoc.LighthouseParticipant>(data['data']);

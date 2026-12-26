@@ -16,6 +16,8 @@ import 'package:lighthouse_ai_client/src/protocol/commonlight/contribution.dart'
     as _ihr7g3sh;
 import 'package:lighthouse_ai_client/src/protocol/commonlight/lighthouse_join_result.dart'
     as _ilfjv179;
+import 'package:lighthouse_ai_client/src/protocol/commonlight/lighthouse_lobby_snapshot.dart'
+    as _ifjdx5v4;
 import 'package:lighthouse_ai_client/src/protocol/commonlight/room_member.dart'
     as _i7azhtgm;
 import 'package:lighthouse_ai_client/src/protocol/commonlight/session_room.dart'
@@ -447,6 +449,51 @@ class EndpointLighthouse extends _isc.EndpointRef {
     {
       'code': code,
       'nickname': nickname,
+    },
+  );
+
+  _ida.Stream<_ifjdx5v4.LighthouseLobbySnapshot> watchLobby(
+    int roomId,
+    int participantId,
+  ) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_ifjdx5v4.LighthouseLobbySnapshot>,
+        _ifjdx5v4.LighthouseLobbySnapshot
+      >(
+        'lighthouse',
+        'watchLobby',
+        {
+          'roomId': roomId,
+          'participantId': participantId,
+        },
+        {},
+      );
+
+  _ida.Future<_ifjdx5v4.LighthouseLobbySnapshot> startRoom(
+    int roomId,
+    int participantId,
+    String hostToken,
+  ) => caller.callServerEndpoint<_ifjdx5v4.LighthouseLobbySnapshot>(
+    'lighthouse',
+    'startRoom',
+    {
+      'roomId': roomId,
+      'participantId': participantId,
+      'hostToken': hostToken,
+    },
+  );
+
+  _ida.Future<_ifjdx5v4.LighthouseLobbySnapshot> endRoom(
+    int roomId,
+    int participantId,
+    String hostToken,
+  ) => caller.callServerEndpoint<_ifjdx5v4.LighthouseLobbySnapshot>(
+    'lighthouse',
+    'endRoom',
+    {
+      'roomId': roomId,
+      'participantId': participantId,
+      'hostToken': hostToken,
     },
   );
 }

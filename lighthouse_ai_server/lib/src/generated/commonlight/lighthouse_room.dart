@@ -22,6 +22,7 @@ abstract class LighthouseRoom
   LighthouseRoom._({
     this.id,
     required this.code,
+    this.hostSecret,
     this.hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
     DateTime? createdAt,
@@ -33,6 +34,7 @@ abstract class LighthouseRoom
   factory LighthouseRoom({
     int? id,
     required String code,
+    String? hostSecret,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
     DateTime? createdAt,
@@ -44,6 +46,7 @@ abstract class LighthouseRoom
     return LighthouseRoom(
       id: jsonSerialization['id'] as int?,
       code: jsonSerialization['code'] as String,
+      hostSecret: jsonSerialization['hostSecret'] as String?,
       hostParticipantId: jsonSerialization['hostParticipantId'] as int?,
       state: jsonSerialization['state'] == null
           ? null
@@ -74,6 +77,8 @@ abstract class LighthouseRoom
 
   String code;
 
+  String? hostSecret;
+
   int? hostParticipantId;
 
   _iqz0ydty.LighthouseRoomState state;
@@ -93,6 +98,7 @@ abstract class LighthouseRoom
   LighthouseRoom copyWith({
     int? id,
     String? code,
+    String? hostSecret,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
     DateTime? createdAt,
@@ -106,6 +112,7 @@ abstract class LighthouseRoom
       '__className__': 'LighthouseRoom',
       if (id != null) 'id': id,
       'code': code,
+      if (hostSecret != null) 'hostSecret': hostSecret,
       if (hostParticipantId != null) 'hostParticipantId': hostParticipantId,
       'state': state.toJson(),
       'createdAt': createdAt.toJson(),
@@ -168,6 +175,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
   _LighthouseRoomImpl({
     int? id,
     required String code,
+    String? hostSecret,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
     DateTime? createdAt,
@@ -176,6 +184,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
   }) : super._(
          id: id,
          code: code,
+         hostSecret: hostSecret,
          hostParticipantId: hostParticipantId,
          state: state,
          createdAt: createdAt,
@@ -190,6 +199,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
   LighthouseRoom copyWith({
     Object? id = _Undefined,
     String? code,
+    Object? hostSecret = _Undefined,
     Object? hostParticipantId = _Undefined,
     _iqz0ydty.LighthouseRoomState? state,
     DateTime? createdAt,
@@ -200,6 +210,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
     return LighthouseRoom(
       id: id is int? ? id : this.id,
       code: code ?? this.code,
+      hostSecret: hostSecret is String? ? hostSecret : this.hostSecret,
       hostParticipantId: hostParticipantId is int?
           ? hostParticipantId
           : this.hostParticipantId,
@@ -218,6 +229,11 @@ class LighthouseRoomUpdateTable extends _is.UpdateTable<LighthouseRoomTable> {
 
   _is.ColumnValue<String, String> code(String value) => _is.ColumnValue(
     table.code,
+    value,
+  );
+
+  _is.ColumnValue<String, String> hostSecret(String? value) => _is.ColumnValue(
+    table.hostSecret,
     value,
   );
 
@@ -253,6 +269,10 @@ class LighthouseRoomTable extends _is.Table<int?> {
       'code',
       this,
     );
+    hostSecret = _is.ColumnString(
+      'hostSecret',
+      this,
+    );
     hostParticipantId = _is.ColumnInt(
       'hostParticipantId',
       this,
@@ -277,6 +297,8 @@ class LighthouseRoomTable extends _is.Table<int?> {
   late final LighthouseRoomUpdateTable updateTable;
 
   late final _is.ColumnString code;
+
+  late final _is.ColumnString hostSecret;
 
   late final _is.ColumnInt hostParticipantId;
 
@@ -330,6 +352,7 @@ class LighthouseRoomTable extends _is.Table<int?> {
   List<_is.Column> get columns => [
     id,
     code,
+    hostSecret,
     hostParticipantId,
     state,
     createdAt,

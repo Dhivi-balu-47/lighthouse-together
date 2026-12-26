@@ -20,11 +20,13 @@ abstract class LighthouseJoinResult
   LighthouseJoinResult._({
     required this.room,
     required this.participant,
+    this.hostToken,
   });
 
   factory LighthouseJoinResult({
     required _i48wtc5f.LighthouseRoom room,
     required _izwu928i.LighthouseParticipant participant,
+    String? hostToken,
   }) = _LighthouseJoinResultImpl;
 
   factory LighthouseJoinResult.fromJson(
@@ -38,6 +40,7 @@ abstract class LighthouseJoinResult
           .deserialize<_izwu928i.LighthouseParticipant>(
             jsonSerialization['participant'],
           ),
+      hostToken: jsonSerialization['hostToken'] as String?,
     );
   }
 
@@ -45,12 +48,15 @@ abstract class LighthouseJoinResult
 
   _izwu928i.LighthouseParticipant participant;
 
+  String? hostToken;
+
   /// Returns a shallow copy of this [LighthouseJoinResult]
   /// with some or all fields replaced by the given arguments.
   @_is.useResult
   LighthouseJoinResult copyWith({
     _i48wtc5f.LighthouseRoom? room,
     _izwu928i.LighthouseParticipant? participant,
+    String? hostToken,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -58,6 +64,7 @@ abstract class LighthouseJoinResult
       '__className__': 'LighthouseJoinResult',
       'room': room.toJson(),
       'participant': participant.toJson(),
+      if (hostToken != null) 'hostToken': hostToken,
     };
   }
 
@@ -67,6 +74,7 @@ abstract class LighthouseJoinResult
       '__className__': 'LighthouseJoinResult',
       'room': room.toJsonForProtocol(),
       'participant': participant.toJsonForProtocol(),
+      if (hostToken != null) 'hostToken': hostToken,
     };
   }
 
@@ -76,13 +84,17 @@ abstract class LighthouseJoinResult
   }
 }
 
+class _Undefined {}
+
 class _LighthouseJoinResultImpl extends LighthouseJoinResult {
   _LighthouseJoinResultImpl({
     required _i48wtc5f.LighthouseRoom room,
     required _izwu928i.LighthouseParticipant participant,
+    String? hostToken,
   }) : super._(
          room: room,
          participant: participant,
+         hostToken: hostToken,
        );
 
   /// Returns a shallow copy of this [LighthouseJoinResult]
@@ -92,10 +104,12 @@ class _LighthouseJoinResultImpl extends LighthouseJoinResult {
   LighthouseJoinResult copyWith({
     _i48wtc5f.LighthouseRoom? room,
     _izwu928i.LighthouseParticipant? participant,
+    Object? hostToken = _Undefined,
   }) {
     return LighthouseJoinResult(
       room: room ?? this.room.copyWith(),
       participant: participant ?? this.participant.copyWith(),
+      hostToken: hostToken is String? ? hostToken : this.hostToken,
     );
   }
 }
