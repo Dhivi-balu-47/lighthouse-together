@@ -1,0 +1,8 @@
+class: Contribution
+table: contribution
+fields:
+  sessionRoomId: int, relation(parent=session_room, name=session_room_contributions, onDelete=Cascade)
+  roomMemberId: int, relation(parent=room_member, name=member_contributions, onDelete=Cascade)
+  body: String
+  symbol: String
+  createdAt: DateTime, default=now

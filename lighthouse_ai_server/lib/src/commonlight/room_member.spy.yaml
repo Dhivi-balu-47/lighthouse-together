@@ -1,0 +1,9 @@
+class: RoomMember
+table: room_member
+fields:
+  sessionRoomId: int, relation(parent=session_room, name=session_room_members, onDelete=Cascade)
+  authUserId: UuidValue?, scope=serverOnly, unique(per=sessionRoomId)
+  displayName: String
+  colorHex: String, default='#FFD166'
+  joinedAt: DateTime, default=now
+  contributions: List<Contribution>?, relation(name=member_contributions)

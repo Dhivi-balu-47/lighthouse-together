@@ -1,0 +1,12 @@
+class: SessionRoom
+table: session_room
+fields:
+  hostAuthUserId: UuidValue?, scope=serverOnly
+  code: String, unique
+  title: String
+  prompt: String
+  targetContributionCount: int, default=5
+  isActive: bool, default=true
+  createdAt: DateTime, default=now
+  members: List<RoomMember>?, relation(name=session_room_members)
+  contributions: List<Contribution>?, relation(name=session_room_contributions)

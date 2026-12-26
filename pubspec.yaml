@@ -1,0 +1,11 @@
+name: _
+publish_to: none
+
+environment:
+  sdk: '^3.12.2'
+
+workspace:
+  - lighthouse_ai_client
+  - lighthouse_ai_server
+  - lighthouse_ai_flutter
+

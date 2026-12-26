@@ -1,0 +1,4 @@
+exception: CommonlightException
+fields:
+  code: String
+  message: String
