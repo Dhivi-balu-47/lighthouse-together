@@ -23,10 +23,6 @@ import 'package:lighthouse_ai_server/src/generated/commonlight/room_member.dart'
     as _iq5m9qzb;
 import 'package:lighthouse_ai_server/src/generated/commonlight/session_room.dart'
     as _i2ly3plg;
-import 'package:lighthouse_ai_server/src/generated/future_calls.dart'
-    as _i4errewi;
-import 'package:lighthouse_ai_server/src/generated/future_calls_generated_models/lighthouse_room_cleanup_future_call_delete_ended_room_model.dart'
-    as _iw8z40ve;
 import 'package:lighthouse_ai_server/src/generated/greetings/greeting.dart'
     as _i29wyvxx;
 import 'package:serverpod/serverpod.dart' as _is;
@@ -168,8 +164,6 @@ void withServerpod(
 }
 
 class TestEndpoints {
-  late final futureCalls = _FutureCalls();
-
   late final _EmailIdpEndpoint emailIdp;
 
   late final _JwtRefreshEndpoint jwtRefresh;
@@ -209,10 +203,6 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
   }
-}
-
-class _FutureCalls {
-  late final lighthouseRoomCleanup = _LighthouseRoomCleanupFutureCall();
 }
 
 class _EmailIdpEndpoint {
@@ -1150,26 +1140,5 @@ class _GreetingEndpoint {
         await _localUniqueSession.close();
       }
     });
-  }
-}
-
-class _LighthouseRoomCleanupFutureCall {
-  Future<void> deleteEndedRoom(
-    _ist.TestSessionBuilder sessionBuilder,
-    int roomId,
-  ) async {
-    var object = _iw8z40ve.LighthouseRoomCleanupFutureCallDeleteEndedRoomModel(
-      roomId: roomId,
-    );
-    var _localUniqueSession =
-        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
-    try {
-      await _i4errewi.LighthouseRoomCleanupDeleteEndedRoomFutureCall().invoke(
-        _localUniqueSession,
-        object,
-      );
-    } finally {
-      await _localUniqueSession.close();
-    }
   }
 }

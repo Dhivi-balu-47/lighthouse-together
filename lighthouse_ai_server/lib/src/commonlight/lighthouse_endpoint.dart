@@ -3,7 +3,6 @@ import 'dart:math';
 
 import 'package:serverpod/serverpod.dart';
 
-import '../generated/endpoints.dart' show ServerpodFutureCallsGetter;
 import '../generated/protocol.dart';
 
 class LighthouseEndpoint extends Endpoint {
@@ -32,6 +31,17 @@ class LighthouseEndpoint extends Endpoint {
     _validateNickname(normalizedNickname);
 
     return session.db.transaction((transaction) async {
+      final cleanupCutoff = DateTime.now()
+          .toUtc()
+          .subtract(_endedRoomRetention);
+      await LighthouseRoom.db.deleteWhere(
+        session,
+        where: (t) =>
+            t.state.equals(LighthouseRoomState.ended) &
+            (t.endedAt < cleanupCutoff),
+        transaction: transaction,
+      );
+
       final code = await _createUniqueCode(session, transaction);
       final hostToken = _newSecretToken();
       var room = await LighthouseRoom.db.insertRow(
@@ -356,14 +366,6 @@ class LighthouseEndpoint extends Endpoint {
       }
     });
     final snapshot = await _publishLobby(session, roomId);
-    final futureCalls = session.server.serverpod.futureCalls;
-    await futureCalls
-        .callWithDelay(
-          _endedRoomRetention,
-          identifier: 'lighthouse-room-$roomId',
-        )
-        .lighthouseRoomCleanup
-        .deleteEndedRoom(roomId);
     return snapshot;
   }
 

@@ -10,8 +10,6 @@
 // ignore_for_file: invalid_use_of_internal_member
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
-import 'package:lighthouse_ai_server/src/generated/future_calls.dart'
-    as _i4errewi;
 import 'package:serverpod/serverpod.dart' as _is;
 import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
@@ -22,7 +20,6 @@ import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../commonlight/commonlight_endpoint.dart' as _i1t0oxyc;
 import '../commonlight/lighthouse_endpoint.dart' as _itqcbdf4;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
-export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -738,10 +735,5 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-  }
-
-  @override
-  _is.FutureCallDispatch? get futureCalls {
-    return _i4errewi.FutureCalls();
   }
 }
