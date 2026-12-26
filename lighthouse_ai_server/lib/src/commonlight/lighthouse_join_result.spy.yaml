@@ -1,0 +1,4 @@
+class: LighthouseJoinResult
+fields:
+  room: LighthouseRoom
+  participant: LighthouseParticipant

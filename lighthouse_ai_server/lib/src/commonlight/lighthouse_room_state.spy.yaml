@@ -1,0 +1,5 @@
+enum: LighthouseRoomState
+values:
+  - waiting
+  - live
+  - ended

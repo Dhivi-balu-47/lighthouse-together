@@ -15,6 +15,8 @@ import 'dart:async' as _ida;
 import 'dart:io' as _idi;
 import 'package:lighthouse_ai_server/src/generated/commonlight/contribution.dart'
     as _igjy1vpz;
+import 'package:lighthouse_ai_server/src/generated/commonlight/lighthouse_join_result.dart'
+    as _i6adgbjv;
 import 'package:lighthouse_ai_server/src/generated/commonlight/room_member.dart'
     as _iq5m9qzb;
 import 'package:lighthouse_ai_server/src/generated/commonlight/session_room.dart'
@@ -166,6 +168,8 @@ class TestEndpoints {
 
   late final _CommonlightEndpoint commonlight;
 
+  late final _LighthouseEndpoint lighthouse;
+
   late final _GreetingEndpoint greeting;
 }
 
@@ -185,6 +189,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     commonlight = _CommonlightEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    lighthouse = _LighthouseEndpoint(
       endpoints,
       serializationManager,
     );
@@ -821,6 +829,83 @@ class _CommonlightEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_i2ly3plg.SessionRoom>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _LighthouseEndpoint {
+  _LighthouseEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i6adgbjv.LighthouseJoinResult> createRoom(
+    _ist.TestSessionBuilder sessionBuilder,
+    String nickname,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'lighthouse',
+            method: 'createRoom',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'lighthouse',
+          methodName: 'createRoom',
+          parameters: _ist.testObjectToJson({'nickname': nickname}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i6adgbjv.LighthouseJoinResult>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i6adgbjv.LighthouseJoinResult> joinRoom(
+    _ist.TestSessionBuilder sessionBuilder,
+    String code,
+    String nickname,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'lighthouse',
+            method: 'joinRoom',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'lighthouse',
+          methodName: 'joinRoom',
+          parameters: _ist.testObjectToJson({
+            'code': code,
+            'nickname': nickname,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i6adgbjv.LighthouseJoinResult>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

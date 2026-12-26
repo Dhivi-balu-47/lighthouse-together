@@ -1,0 +1,7 @@
+class: LighthouseParticipant
+table: lighthouse_participant
+fields:
+  roomId: int, relation(parent=lighthouse_room, name=lighthouse_room_participants, onDelete=Cascade)
+  nickname: String
+  isHost: bool, default=false
+  joinedAt: DateTime, default=now

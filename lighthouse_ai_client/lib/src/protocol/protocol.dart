@@ -18,11 +18,21 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'commonlight/commonlight_exception.dart' as _i88zfhvk;
 import 'commonlight/contribution.dart' as _ifs6knvf;
+import 'commonlight/lighthouse_exception.dart' as _i5qmoi70;
+import 'commonlight/lighthouse_join_result.dart' as _iw3n482h;
+import 'commonlight/lighthouse_participant.dart' as _i8ucyvoc;
+import 'commonlight/lighthouse_room.dart' as _iy25nebg;
+import 'commonlight/lighthouse_room_state.dart' as _iiruk93x;
 import 'commonlight/room_member.dart' as _ie57aoyv;
 import 'commonlight/session_room.dart' as _ircv67x0;
 import 'greetings/greeting.dart' as _izw8z7ou;
 export 'commonlight/commonlight_exception.dart';
 export 'commonlight/contribution.dart';
+export 'commonlight/lighthouse_exception.dart';
+export 'commonlight/lighthouse_join_result.dart';
+export 'commonlight/lighthouse_participant.dart';
+export 'commonlight/lighthouse_room.dart';
+export 'commonlight/lighthouse_room_state.dart';
 export 'commonlight/room_member.dart';
 export 'commonlight/session_room.dart';
 export 'greetings/greeting.dart';
@@ -43,14 +53,26 @@ class Protocol extends _isc.SerializationManager
         types: const [
           _isc.getType<_i88zfhvk.CommonlightException>,
           _isc.getType<_ifs6knvf.Contribution>,
+          _isc.getType<_i5qmoi70.LighthouseException>,
+          _isc.getType<_iw3n482h.LighthouseJoinResult>,
+          _isc.getType<_i8ucyvoc.LighthouseParticipant>,
+          _isc.getType<_iy25nebg.LighthouseRoom>,
+          _isc.getType<_iiruk93x.LighthouseRoomState>,
           _isc.getType<_ie57aoyv.RoomMember>,
           _isc.getType<_ircv67x0.SessionRoom>,
           _isc.getType<_izw8z7ou.Greeting>,
           _isc.getType<_i88zfhvk.CommonlightException?>,
           _isc.getType<_ifs6knvf.Contribution?>,
+          _isc.getType<_i5qmoi70.LighthouseException?>,
+          _isc.getType<_iw3n482h.LighthouseJoinResult?>,
+          _isc.getType<_i8ucyvoc.LighthouseParticipant?>,
+          _isc.getType<_iy25nebg.LighthouseRoom?>,
+          _isc.getType<_iiruk93x.LighthouseRoomState?>,
           _isc.getType<_ie57aoyv.RoomMember?>,
           _isc.getType<_ircv67x0.SessionRoom?>,
           _isc.getType<_izw8z7ou.Greeting?>,
+          _isc.getType<List<_i8ucyvoc.LighthouseParticipant>>,
+          _isc.getType<List<_i8ucyvoc.LighthouseParticipant>?>,
           _isc.getType<List<_ifs6knvf.Contribution>>,
           _isc.getType<List<_ifs6knvf.Contribution>?>,
           _isc.getType<List<_ie57aoyv.RoomMember>>,
@@ -63,6 +85,11 @@ class Protocol extends _isc.SerializationManager
         classNames: const [
           'CommonlightException',
           'Contribution',
+          'LighthouseException',
+          'LighthouseJoinResult',
+          'LighthouseParticipant',
+          'LighthouseRoom',
+          'LighthouseRoomState',
           'RoomMember',
           'SessionRoom',
           'Greeting',
@@ -99,6 +126,21 @@ class Protocol extends _isc.SerializationManager
     if (t == _ifs6knvf.Contribution) {
       return _ifs6knvf.Contribution.fromJson(data) as T;
     }
+    if (t == _i5qmoi70.LighthouseException) {
+      return _i5qmoi70.LighthouseException.fromJson(data) as T;
+    }
+    if (t == _iw3n482h.LighthouseJoinResult) {
+      return _iw3n482h.LighthouseJoinResult.fromJson(data) as T;
+    }
+    if (t == _i8ucyvoc.LighthouseParticipant) {
+      return _i8ucyvoc.LighthouseParticipant.fromJson(data) as T;
+    }
+    if (t == _iy25nebg.LighthouseRoom) {
+      return _iy25nebg.LighthouseRoom.fromJson(data) as T;
+    }
+    if (t == _iiruk93x.LighthouseRoomState) {
+      return _iiruk93x.LighthouseRoomState.fromJson(data) as T;
+    }
     if (t == _ie57aoyv.RoomMember) {
       return _ie57aoyv.RoomMember.fromJson(data) as T;
     }
@@ -117,6 +159,34 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_ifs6knvf.Contribution?>()) {
       return (data != null ? _ifs6knvf.Contribution.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_i5qmoi70.LighthouseException?>()) {
+      return (data != null
+              ? _i5qmoi70.LighthouseException.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iw3n482h.LighthouseJoinResult?>()) {
+      return (data != null
+              ? _iw3n482h.LighthouseJoinResult.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_i8ucyvoc.LighthouseParticipant?>()) {
+      return (data != null
+              ? _i8ucyvoc.LighthouseParticipant.fromJson(data)
+              : null)
+          as T;
+    }
+    if (t == _isc.getType<_iy25nebg.LighthouseRoom?>()) {
+      return (data != null ? _iy25nebg.LighthouseRoom.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iiruk93x.LighthouseRoomState?>()) {
+      return (data != null
+              ? _iiruk93x.LighthouseRoomState.fromJson(data)
+              : null)
+          as T;
+    }
     if (t == _isc.getType<_ie57aoyv.RoomMember?>()) {
       return (data != null ? _ie57aoyv.RoomMember.fromJson(data) : null) as T;
     }
@@ -125,6 +195,20 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == List<_i8ucyvoc.LighthouseParticipant>) {
+      return (data as List)
+              .map((e) => deserialize<_i8ucyvoc.LighthouseParticipant>(e))
+              .toList()
+          as T;
+    }
+    if (t == _isc.getType<List<_i8ucyvoc.LighthouseParticipant>?>()) {
+      return (data != null
+              ? (data as List)
+                    .map((e) => deserialize<_i8ucyvoc.LighthouseParticipant>(e))
+                    .toList()
+              : null)
+          as T;
     }
     if (t == List<_ifs6knvf.Contribution>) {
       return (data as List)
@@ -171,6 +255,11 @@ class Protocol extends _isc.SerializationManager
     return switch (type) {
       _i88zfhvk.CommonlightException => 'CommonlightException',
       _ifs6knvf.Contribution => 'Contribution',
+      _i5qmoi70.LighthouseException => 'LighthouseException',
+      _iw3n482h.LighthouseJoinResult => 'LighthouseJoinResult',
+      _i8ucyvoc.LighthouseParticipant => 'LighthouseParticipant',
+      _iy25nebg.LighthouseRoom => 'LighthouseRoom',
+      _iiruk93x.LighthouseRoomState => 'LighthouseRoomState',
       _ie57aoyv.RoomMember => 'RoomMember',
       _ircv67x0.SessionRoom => 'SessionRoom',
       _izw8z7ou.Greeting => 'Greeting',
@@ -195,6 +284,16 @@ class Protocol extends _isc.SerializationManager
         return 'CommonlightException';
       case _ifs6knvf.Contribution():
         return 'Contribution';
+      case _i5qmoi70.LighthouseException():
+        return 'LighthouseException';
+      case _iw3n482h.LighthouseJoinResult():
+        return 'LighthouseJoinResult';
+      case _i8ucyvoc.LighthouseParticipant():
+        return 'LighthouseParticipant';
+      case _iy25nebg.LighthouseRoom():
+        return 'LighthouseRoom';
+      case _iiruk93x.LighthouseRoomState():
+        return 'LighthouseRoomState';
       case _ie57aoyv.RoomMember():
         return 'RoomMember';
       case _ircv67x0.SessionRoom():
@@ -228,6 +327,21 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'Contribution') {
       return deserialize<_ifs6knvf.Contribution>(data['data']);
+    }
+    if (dataClassName == 'LighthouseException') {
+      return deserialize<_i5qmoi70.LighthouseException>(data['data']);
+    }
+    if (dataClassName == 'LighthouseJoinResult') {
+      return deserialize<_iw3n482h.LighthouseJoinResult>(data['data']);
+    }
+    if (dataClassName == 'LighthouseParticipant') {
+      return deserialize<_i8ucyvoc.LighthouseParticipant>(data['data']);
+    }
+    if (dataClassName == 'LighthouseRoom') {
+      return deserialize<_iy25nebg.LighthouseRoom>(data['data']);
+    }
+    if (dataClassName == 'LighthouseRoomState') {
+      return deserialize<_iiruk93x.LighthouseRoomState>(data['data']);
     }
     if (dataClassName == 'RoomMember') {
       return deserialize<_ie57aoyv.RoomMember>(data['data']);

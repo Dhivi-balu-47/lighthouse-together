@@ -1,0 +1,9 @@
+class: LighthouseRoom
+table: lighthouse_room
+fields:
+  code: String, unique
+  hostParticipantId: int?
+  state: LighthouseRoomState, default=waiting
+  createdAt: DateTime, default=now
+  endedAt: DateTime?
+  participants: List<LighthouseParticipant>?, relation(name=lighthouse_room_participants)

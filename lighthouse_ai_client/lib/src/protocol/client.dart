@@ -14,6 +14,8 @@ import 'dart:async' as _ida;
 import 'package:http/http.dart' as _i85jenna;
 import 'package:lighthouse_ai_client/src/protocol/commonlight/contribution.dart'
     as _ihr7g3sh;
+import 'package:lighthouse_ai_client/src/protocol/commonlight/lighthouse_join_result.dart'
+    as _ilfjv179;
 import 'package:lighthouse_ai_client/src/protocol/commonlight/room_member.dart'
     as _i7azhtgm;
 import 'package:lighthouse_ai_client/src/protocol/commonlight/session_room.dart'
@@ -422,6 +424,33 @@ class EndpointCommonlight extends _isc.EndpointRef {
       );
 }
 
+/// {@category Endpoint}
+class EndpointLighthouse extends _isc.EndpointRef {
+  EndpointLighthouse(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'lighthouse';
+
+  _ida.Future<_ilfjv179.LighthouseJoinResult> createRoom(String nickname) =>
+      caller.callServerEndpoint<_ilfjv179.LighthouseJoinResult>(
+        'lighthouse',
+        'createRoom',
+        {'nickname': nickname},
+      );
+
+  _ida.Future<_ilfjv179.LighthouseJoinResult> joinRoom(
+    String code,
+    String nickname,
+  ) => caller.callServerEndpoint<_ilfjv179.LighthouseJoinResult>(
+    'lighthouse',
+    'joinRoom',
+    {
+      'code': code,
+      'nickname': nickname,
+    },
+  );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -484,6 +513,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointCommonlight commonlight = EndpointCommonlight(this);
 
+  late final EndpointLighthouse lighthouse = EndpointLighthouse(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -493,6 +524,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'commonlight': commonlight,
+    'lighthouse': lighthouse,
     'greeting': greeting,
   };
 

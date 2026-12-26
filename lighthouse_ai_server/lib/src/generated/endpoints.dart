@@ -18,6 +18,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../commonlight/commonlight_endpoint.dart' as _i1t0oxyc;
+import '../commonlight/lighthouse_endpoint.dart' as _itqcbdf4;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 
 class Endpoints extends _is.EndpointDispatch {
@@ -49,6 +50,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'commonlight',
+          null,
+        ),
+      'lighthouse': _itqcbdf4.LighthouseEndpoint()
+        ..initialize(
+          server,
+          'lighthouse',
           null,
         ),
       'greeting': _il624ik7.GreetingEndpoint()
@@ -491,6 +498,58 @@ class Endpoints extends _is.EndpointDispatch {
                       .endRoom(
                         session,
                         params['roomId'],
+                      ),
+        ),
+      },
+    );
+    connectors['lighthouse'] = _is.EndpointConnector(
+      name: 'lighthouse',
+      endpoint: endpoints['lighthouse']!,
+      methodConnectors: {
+        'createRoom': _is.MethodConnector(
+          name: 'createRoom',
+          params: {
+            'nickname': _is.ParameterDescription(
+              name: 'nickname',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['lighthouse'] as _itqcbdf4.LighthouseEndpoint)
+                      .createRoom(
+                        session,
+                        params['nickname'],
+                      ),
+        ),
+        'joinRoom': _is.MethodConnector(
+          name: 'joinRoom',
+          params: {
+            'code': _is.ParameterDescription(
+              name: 'code',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'nickname': _is.ParameterDescription(
+              name: 'nickname',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['lighthouse'] as _itqcbdf4.LighthouseEndpoint)
+                      .joinRoom(
+                        session,
+                        params['code'],
+                        params['nickname'],
                       ),
         ),
       },

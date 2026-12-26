@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:lighthouse_ai_client/lighthouse_ai_client.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 import 'package:serverpod_flutter/serverpod_flutter.dart';
@@ -13,7 +14,19 @@ import 'package:serverpod_flutter/serverpod_flutter.dart';
 //
 // Otherwise, the server URL is fetched from the assets/config.json file or
 // defaults to http://$localhost:8080/ if not found.
-final serverUrl = getServerUrl();
+final serverUrl = _resolveServerUrl();
+
+Future<String> _resolveServerUrl() async {
+  final configuredUrl = Uri.parse(await getServerUrl());
+  final browserHost = Uri.base.host;
+  if (kIsWeb &&
+      browserHost.isNotEmpty &&
+      (configuredUrl.host == 'localhost' ||
+          configuredUrl.host == '127.0.0.1')) {
+    return configuredUrl.replace(host: browserHost).toString();
+  }
+  return configuredUrl.toString();
+}
 
 /// Sets up a global client object that can be used to talk to the server from
 /// anywhere in our app. The client is generated from your server code

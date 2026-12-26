@@ -19,5 +19,8 @@ commonlight:
   - submitContribution:
   - getRoomDetails:
   - endRoom:
+lighthouse:
+  - createRoom:
+  - joinRoom:
 greeting:
   - hello:
