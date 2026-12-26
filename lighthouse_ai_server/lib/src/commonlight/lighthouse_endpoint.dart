@@ -10,6 +10,8 @@ class LighthouseEndpoint extends Endpoint {
   static const _joinCodeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   static const _lobbyChannelPrefix = 'lighthouse-lobby-';
   static const _endedRoomRetention = Duration(minutes: 10);
+  static const _tapWindow = Duration(seconds: 1);
+  static const _targetSyncCount = 5;
   static final _random = Random.secure();
   static final _nicknamePattern = RegExp(
     r"[A-Za-z0-9À-ÖØ-öø-ÿ' _-]",
@@ -31,7 +33,7 @@ class LighthouseEndpoint extends Endpoint {
 
     return session.db.transaction((transaction) async {
       final code = await _createUniqueCode(session, transaction);
-      final hostToken = _newHostToken();
+      final hostToken = _newSecretToken();
       var room = await LighthouseRoom.db.insertRow(
         session,
         LighthouseRoom(
@@ -43,11 +45,13 @@ class LighthouseEndpoint extends Endpoint {
       );
       final roomId = room.id ?? (throw StateError('Persisted room has no id.'));
 
+      final participantToken = _newSecretToken();
       final host = await LighthouseParticipant.db.insertRow(
         session,
         LighthouseParticipant(
           roomId: roomId,
           nickname: normalizedNickname,
+          participantSecret: participantToken,
           isHost: true,
         ),
         transaction: transaction,
@@ -64,6 +68,7 @@ class LighthouseEndpoint extends Endpoint {
       return LighthouseJoinResult(
         room: room,
         participant: host,
+        participantToken: participantToken,
         hostToken: hostToken,
       );
     });
@@ -103,11 +108,13 @@ class LighthouseEndpoint extends Endpoint {
     }
 
     final roomId = room.id ?? (throw StateError('Persisted room has no id.'));
+    final participantToken = _newSecretToken();
     final participant = await LighthouseParticipant.db.insertRow(
       session,
       LighthouseParticipant(
         roomId: roomId,
         nickname: normalizedNickname,
+        participantSecret: participantToken,
         isHost: false,
       ),
     );
@@ -116,6 +123,7 @@ class LighthouseEndpoint extends Endpoint {
     return LighthouseJoinResult(
       room: room,
       participant: participant,
+      participantToken: participantToken,
       hostToken: null,
     );
   }
@@ -130,6 +138,122 @@ class LighthouseEndpoint extends Endpoint {
     );
     yield await _loadLobbySnapshot(session, roomId, participantId);
     yield* updates;
+  }
+
+  Future<bool> tapLighthouse(
+    Session session,
+    int roomId,
+    int participantId,
+    String participantToken,
+  ) async {
+    var syncCompleted = false;
+    await session.db.transaction((transaction) async {
+      var room = await LighthouseRoom.db.findById(
+        session,
+        roomId,
+        transaction: transaction,
+        lockMode: LockMode.forUpdate,
+      );
+      if (room == null) {
+        throw _error('roomNotFound', 'Room not found.');
+      }
+      if (room.state != LighthouseRoomState.live) {
+        throw _error('roomNotLive', 'The room is not live.');
+      }
+      if (room.syncCount >= _targetSyncCount) {
+        throw _error('roundComplete', 'The tap round is already complete.');
+      }
+
+      final participants = await LighthouseParticipant.db.find(
+        session,
+        where: (t) => t.roomId.equals(roomId),
+        transaction: transaction,
+      );
+      final participantIndex = participants.indexWhere(
+        (participant) => participant.id == participantId,
+      );
+      if (participantIndex == -1) {
+        throw _error(
+          'notARoomParticipant',
+          'Join this room before tapping.',
+        );
+      }
+      if (participants[participantIndex].participantSecret !=
+          participantToken) {
+        throw _error(
+          'notARoomParticipant',
+          'Join this room before tapping.',
+        );
+      }
+
+      final now = DateTime.now().toUtc();
+      final pendingTaps = participants
+          .where((participant) => participant.pendingTapAt != null)
+          .toList();
+      if (pendingTaps.isNotEmpty) {
+        final earliestTap = pendingTaps
+            .map((participant) => participant.pendingTapAt!)
+            .reduce((first, next) => first.isBefore(next) ? first : next);
+        if (now.difference(earliestTap) > _tapWindow) {
+          for (var index = 0; index < participants.length; index++) {
+            final participant = participants[index];
+            if (participant.pendingTapAt != null) {
+              participants[index] = await LighthouseParticipant.db.updateRow(
+                session,
+                participant.copyWith(pendingTapAt: null),
+                transaction: transaction,
+              );
+            }
+          }
+        }
+      }
+
+      var participant = participants[participantIndex];
+      if (participant.pendingTapAt != null) {
+        return room.syncCount;
+      }
+
+      participant = await LighthouseParticipant.db.updateRow(
+        session,
+        participant.copyWith(pendingTapAt: now),
+        transaction: transaction,
+      );
+      participants[participantIndex] = participant;
+
+      if (participants.every(
+        (participant) => participant.pendingTapAt != null,
+      )) {
+        final tapTimes = participants
+            .map((participant) => participant.pendingTapAt!)
+            .toList();
+        final earliestTap = tapTimes.reduce(
+          (first, next) => first.isBefore(next) ? first : next,
+        );
+        final latestTap = tapTimes.reduce(
+          (first, next) => first.isAfter(next) ? first : next,
+        );
+        if (latestTap.difference(earliestTap) <= _tapWindow) {
+          room = await LighthouseRoom.db.updateRow(
+            session,
+            room.copyWith(syncCount: room.syncCount + 1),
+            transaction: transaction,
+          );
+          syncCompleted = true;
+          for (var index = 0; index < participants.length; index++) {
+            participants[index] = await LighthouseParticipant.db.updateRow(
+              session,
+              participants[index].copyWith(pendingTapAt: null),
+              transaction: transaction,
+            );
+          }
+        }
+      }
+
+      return room.syncCount;
+    });
+
+    await _publishLobby(session, roomId);
+    return syncCompleted;
   }
 
   Future<LighthouseLobbySnapshot> startRoom(
@@ -249,7 +373,13 @@ class LighthouseEndpoint extends Endpoint {
       where: (t) => t.roomId.equals(roomId),
       orderBy: (t) => t.joinedAt,
     );
-    return LighthouseLobbySnapshot(room: room, participants: participants);
+    return LighthouseLobbySnapshot(
+      room: room,
+      participants: participants,
+      pendingTapCount: participants
+          .where((participant) => participant.pendingTapAt != null)
+          .length,
+    );
   }
 
   Future<LighthouseLobbySnapshot> _publishLobby(
@@ -268,6 +398,9 @@ class LighthouseEndpoint extends Endpoint {
     final snapshot = LighthouseLobbySnapshot(
       room: room,
       participants: participants,
+      pendingTapCount: participants
+          .where((participant) => participant.pendingTapAt != null)
+          .length,
     );
     await session.messages.postMessage(_lobbyChannel(roomId), snapshot);
     return snapshot;
@@ -275,7 +408,7 @@ class LighthouseEndpoint extends Endpoint {
 
   String _lobbyChannel(int roomId) => '$_lobbyChannelPrefix$roomId';
 
-  String _newHostToken() {
+  String _newSecretToken() {
     final bytes = List<int>.generate(32, (_) => _random.nextInt(256));
     return base64UrlEncode(bytes).replaceAll('=', '');
   }

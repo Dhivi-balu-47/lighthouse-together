@@ -555,6 +555,38 @@ class Endpoints extends _is.EndpointDispatch {
                         params['nickname'],
                       ),
         ),
+        'tapLighthouse': _is.MethodConnector(
+          name: 'tapLighthouse',
+          params: {
+            'roomId': _is.ParameterDescription(
+              name: 'roomId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'participantId': _is.ParameterDescription(
+              name: 'participantId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'participantToken': _is.ParameterDescription(
+              name: 'participantToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['lighthouse'] as _itqcbdf4.LighthouseEndpoint)
+                      .tapLighthouse(
+                        session,
+                        params['roomId'],
+                        params['participantId'],
+                        params['participantToken'],
+                      ),
+        ),
         'startRoom': _is.MethodConnector(
           name: 'startRoom',
           params: {

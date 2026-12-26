@@ -22,10 +22,12 @@ abstract class LighthouseRoom
     required this.code,
     this.hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     this.endedAt,
     this.participants,
   }) : state = state ?? _iqz0ydty.LighthouseRoomState.waiting,
+       syncCount = syncCount ?? 0,
        createdAt = createdAt ?? DateTime.now();
 
   factory LighthouseRoom({
@@ -33,6 +35,7 @@ abstract class LighthouseRoom
     required String code,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt,
     List<_izwu928i.LighthouseParticipant>? participants,
@@ -48,6 +51,7 @@ abstract class LighthouseRoom
           : _iqz0ydty.LighthouseRoomState.fromJson(
               (jsonSerialization['state'] as String),
             ),
+      syncCount: jsonSerialization['syncCount'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _isc.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -74,6 +78,8 @@ abstract class LighthouseRoom
 
   _iqz0ydty.LighthouseRoomState state;
 
+  int syncCount;
+
   DateTime createdAt;
 
   DateTime? endedAt;
@@ -88,6 +94,7 @@ abstract class LighthouseRoom
     String? code,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt = const _isc.$UndefinedDateTime(),
     List<_izwu928i.LighthouseParticipant>? participants =
@@ -101,6 +108,7 @@ abstract class LighthouseRoom
       'code': code,
       if (hostParticipantId != null) 'hostParticipantId': hostParticipantId,
       'state': state.toJson(),
+      'syncCount': syncCount,
       'createdAt': createdAt.toJson(),
       if (endedAt != null) 'endedAt': endedAt?.toJson(),
       if (participants != null)
@@ -116,6 +124,7 @@ abstract class LighthouseRoom
       'code': code,
       if (hostParticipantId != null) 'hostParticipantId': hostParticipantId,
       'state': state.toJson(),
+      'syncCount': syncCount,
       'createdAt': createdAt.toJson(),
       if (endedAt != null) 'endedAt': endedAt?.toJson(),
       if (participants != null)
@@ -139,6 +148,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
     required String code,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt,
     List<_izwu928i.LighthouseParticipant>? participants,
@@ -147,6 +157,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
          code: code,
          hostParticipantId: hostParticipantId,
          state: state,
+         syncCount: syncCount,
          createdAt: createdAt,
          endedAt: endedAt,
          participants: participants,
@@ -161,6 +172,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
     String? code,
     Object? hostParticipantId = _Undefined,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt = const _isc.$UndefinedDateTime(),
     List<_izwu928i.LighthouseParticipant>? participants =
@@ -173,6 +185,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
           ? hostParticipantId
           : this.hostParticipantId,
       state: state ?? this.state,
+      syncCount: syncCount ?? this.syncCount,
       createdAt: createdAt ?? this.createdAt,
       endedAt: endedAt is _isc.UndefinedSentinel ? this.endedAt : endedAt,
       participants: participants is _isc.UndefinedSentinel

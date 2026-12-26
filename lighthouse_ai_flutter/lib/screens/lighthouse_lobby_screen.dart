@@ -22,7 +22,9 @@ class LighthouseLobbyScreen extends ConsumerStatefulWidget {
 
 class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
   bool _busy = false;
+  bool _tapBusy = false;
   String? _actionError;
+  String? _tapMessage;
 
   Future<void> _changeRoomState(bool start) async {
     final token = widget.result.hostToken;
@@ -47,6 +49,39 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
       if (mounted) setState(() => _actionError = '$error');
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _tapLighthouse() async {
+    final roomId = widget.result.room.id;
+    final participantId = widget.result.participant.id;
+    if (roomId == null || participantId == null) {
+      setState(() => _actionError = 'Room controls are unavailable.');
+      return;
+    }
+
+    setState(() {
+      _tapBusy = true;
+      _actionError = null;
+      _tapMessage = null;
+    });
+    try {
+      final syncCompleted = await client.lighthouse.tapLighthouse(
+        roomId,
+        participantId,
+        widget.result.participantToken,
+      );
+      if (mounted) {
+        setState(() {
+          _tapMessage = syncCompleted
+              ? 'Perfect sync! The group meter is glowing brighter.'
+              : 'Tap received. Waiting for the rest of the group.';
+        });
+      }
+    } catch (error) {
+      if (mounted) setState(() => _actionError = '$error');
+    } finally {
+      if (mounted) setState(() => _tapBusy = false);
     }
   }
 
@@ -210,13 +245,15 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
                         ),
                       ),
                     if (room.state == LighthouseRoomState.live)
-                      const Text(
-                        'The room is live. Stay together for the next step.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFFB9C7CC),
-                          fontSize: 16,
-                        ),
+                      _TapRoundCard(
+                        syncCount: room.syncCount,
+                        pendingTapCount: snapshot.pendingTapCount,
+                        playerCount: snapshot.participants.length,
+                        busy: _tapBusy,
+                        message: _tapMessage,
+                        onTap: _tapBusy || room.syncCount >= 5
+                            ? null
+                            : _tapLighthouse,
                       ),
                     if (room.state == LighthouseRoomState.ended)
                       const Text(
@@ -270,6 +307,131 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
               },
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TapRoundCard extends StatelessWidget {
+  const _TapRoundCard({
+    required this.syncCount,
+    required this.pendingTapCount,
+    required this.playerCount,
+    required this.busy,
+    required this.message,
+    required this.onTap,
+  });
+
+  final int syncCount;
+  final int pendingTapCount;
+  final int playerCount;
+  final bool busy;
+  final String? message;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isComplete = syncCount >= 5;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          children: [
+            Text(
+              isComplete ? 'ROUND COMPLETE' : 'SYNC UP',
+              style: const TextStyle(
+                color: Color(0xFFD7B46A),
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 2,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isComplete
+                  ? 'You brought the group light to life.'
+                  : '$syncCount of 5 group syncs',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFFF7F1DF),
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: List.generate(
+                5,
+                (index) => Expanded(
+                  child: Container(
+                    height: 12,
+                    margin: EdgeInsets.only(right: index == 4 ? 0 : 7),
+                    decoration: BoxDecoration(
+                      color: index < syncCount
+                          ? const Color(0xFFD7B46A)
+                          : const Color(0xFF315466),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(
+              '$pendingTapCount of $playerCount players tapped',
+              style: const TextStyle(color: Color(0xFFB9C7CC)),
+            ),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: 176,
+              height: 176,
+              child: FilledButton(
+                onPressed: onTap,
+                style: FilledButton.styleFrom(
+                  shape: const CircleBorder(),
+                  padding: const EdgeInsets.all(18),
+                  backgroundColor: isComplete
+                      ? const Color(0xFF79A7A8)
+                      : const Color(0xFFD7B46A),
+                ),
+                child: busy
+                    ? const CircularProgressIndicator(
+                        color: Color(0xFF071A2B),
+                      )
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            isComplete
+                                ? Icons.check_rounded
+                                : Icons.wb_twilight_rounded,
+                            size: 66,
+                            color: const Color(0xFF071A2B),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isComplete ? 'COMPLETE' : 'TAP TO SYNC',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              color: Color(0xFF071A2B),
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1,
+                            ),
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+            if (message != null) ...[
+              const SizedBox(height: 12),
+              Text(
+                message!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFFB9C7CC)),
+              ),
+            ],
+          ],
         ),
       ),
     );

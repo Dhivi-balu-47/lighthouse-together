@@ -162,6 +162,301 @@ void main() {
     );
 
     test(
+      'when all players tap then the shared round progress streams to the lobby',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+        await endpoints.lighthouse.startRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+
+        final updates = endpoints.lighthouse
+            .watchLobby(
+              sessionBuilder,
+              host.room.id!,
+              player.participant.id!,
+            )
+            .take(3);
+        final expectation = expectLater(
+          updates,
+          emitsInOrder([
+            isA<LighthouseLobbySnapshot>()
+                .having((snapshot) => snapshot.room?.syncCount, 'syncs', 0)
+                .having(
+                  (snapshot) => snapshot.pendingTapCount,
+                  'pending taps',
+                  0,
+                ),
+            isA<LighthouseLobbySnapshot>()
+                .having((snapshot) => snapshot.room?.syncCount, 'syncs', 0)
+                .having(
+                  (snapshot) => snapshot.pendingTapCount,
+                  'pending taps',
+                  1,
+                ),
+            isA<LighthouseLobbySnapshot>()
+                .having((snapshot) => snapshot.room?.syncCount, 'syncs', 1)
+                .having(
+                  (snapshot) => snapshot.pendingTapCount,
+                  'pending taps',
+                  0,
+                ),
+          ]),
+        );
+        await flushEventQueue();
+
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          isFalse,
+        );
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            player.participant.id!,
+            player.participantToken,
+          ),
+          isTrue,
+        );
+        await expectation;
+      },
+    );
+
+    test(
+      'when a player taps twice in one attempt then the duplicate is ignored',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+        await endpoints.lighthouse.startRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          isFalse,
+        );
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          isFalse,
+        );
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            player.participant.id!,
+            player.participantToken,
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'when a pending tap is older than one second then it does not sync',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+        await endpoints.lighthouse.startRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          isFalse,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 1100));
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            player.participant.id!,
+            player.participantToken,
+          ),
+          isFalse,
+        );
+        expect(
+          await endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          isTrue,
+        );
+      },
+    );
+
+    test(
+      'when five syncs complete then further taps are rejected',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        final player = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Sam',
+        );
+        await endpoints.lighthouse.startRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+
+        for (var sync = 0; sync < 5; sync++) {
+          expect(
+            await endpoints.lighthouse.tapLighthouse(
+              sessionBuilder,
+              host.room.id!,
+              host.participant.id!,
+              host.participantToken,
+            ),
+            isFalse,
+          );
+          expect(
+            await endpoints.lighthouse.tapLighthouse(
+              sessionBuilder,
+              host.room.id!,
+              player.participant.id!,
+              player.participantToken,
+            ),
+            isTrue,
+          );
+        }
+
+        await expectLater(
+          endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'roundComplete',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
+      'when a nonparticipant taps then the server rejects the request',
+      () async {
+        final host = await endpoints.lighthouse.createRoom(
+          sessionBuilder,
+          'Harper',
+        );
+        await expectLater(
+          endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.participantToken,
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'roomNotLive',
+            ),
+          ),
+        );
+        await endpoints.lighthouse.startRoom(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+
+        await expectLater(
+          endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            'not-the-participant-token',
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'notARoomParticipant',
+            ),
+          ),
+        );
+        await expectLater(
+          endpoints.lighthouse.tapLighthouse(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id! + 1,
+            host.participantToken,
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'notARoomParticipant',
+            ),
+          ),
+        );
+      },
+    );
+
+    test(
       'when a player tries host controls then server rejects the request',
       () async {
         final host = await endpoints.lighthouse.createRoom(

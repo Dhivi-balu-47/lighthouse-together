@@ -19,7 +19,9 @@ abstract class LighthouseParticipant
     this.id,
     required this.roomId,
     required this.nickname,
+    this.participantSecret,
     bool? isHost,
+    this.pendingTapAt,
     DateTime? joinedAt,
   }) : isHost = isHost ?? false,
        joinedAt = joinedAt ?? DateTime.now();
@@ -28,7 +30,9 @@ abstract class LighthouseParticipant
     int? id,
     required int roomId,
     required String nickname,
+    String? participantSecret,
     bool? isHost,
+    DateTime? pendingTapAt,
     DateTime? joinedAt,
   }) = _LighthouseParticipantImpl;
 
@@ -39,9 +43,15 @@ abstract class LighthouseParticipant
       id: jsonSerialization['id'] as int?,
       roomId: jsonSerialization['roomId'] as int,
       nickname: jsonSerialization['nickname'] as String,
+      participantSecret: jsonSerialization['participantSecret'] as String?,
       isHost: jsonSerialization['isHost'] == null
           ? null
           : _is.BoolJsonExtension.fromJson(jsonSerialization['isHost']),
+      pendingTapAt: jsonSerialization['pendingTapAt'] == null
+          ? null
+          : _is.DateTimeJsonExtension.fromJson(
+              jsonSerialization['pendingTapAt'],
+            ),
       joinedAt: jsonSerialization['joinedAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['joinedAt']),
@@ -59,7 +69,11 @@ abstract class LighthouseParticipant
 
   String nickname;
 
+  String? participantSecret;
+
   bool isHost;
+
+  DateTime? pendingTapAt;
 
   DateTime joinedAt;
 
@@ -73,7 +87,9 @@ abstract class LighthouseParticipant
     int? id,
     int? roomId,
     String? nickname,
+    String? participantSecret,
     bool? isHost,
+    DateTime? pendingTapAt = const _is.$UndefinedDateTime(),
     DateTime? joinedAt,
   });
   @override
@@ -83,7 +99,9 @@ abstract class LighthouseParticipant
       if (id != null) 'id': id,
       'roomId': roomId,
       'nickname': nickname,
+      if (participantSecret != null) 'participantSecret': participantSecret,
       'isHost': isHost,
+      if (pendingTapAt != null) 'pendingTapAt': pendingTapAt?.toJson(),
       'joinedAt': joinedAt.toJson(),
     };
   }
@@ -135,13 +153,17 @@ class _LighthouseParticipantImpl extends LighthouseParticipant {
     int? id,
     required int roomId,
     required String nickname,
+    String? participantSecret,
     bool? isHost,
+    DateTime? pendingTapAt,
     DateTime? joinedAt,
   }) : super._(
          id: id,
          roomId: roomId,
          nickname: nickname,
+         participantSecret: participantSecret,
          isHost: isHost,
+         pendingTapAt: pendingTapAt,
          joinedAt: joinedAt,
        );
 
@@ -153,14 +175,22 @@ class _LighthouseParticipantImpl extends LighthouseParticipant {
     Object? id = _Undefined,
     int? roomId,
     String? nickname,
+    Object? participantSecret = _Undefined,
     bool? isHost,
+    DateTime? pendingTapAt = const _is.$UndefinedDateTime(),
     DateTime? joinedAt,
   }) {
     return LighthouseParticipant(
       id: id is int? ? id : this.id,
       roomId: roomId ?? this.roomId,
       nickname: nickname ?? this.nickname,
+      participantSecret: participantSecret is String?
+          ? participantSecret
+          : this.participantSecret,
       isHost: isHost ?? this.isHost,
+      pendingTapAt: pendingTapAt is _is.UndefinedSentinel
+          ? this.pendingTapAt
+          : pendingTapAt,
       joinedAt: joinedAt ?? this.joinedAt,
     );
   }
@@ -180,10 +210,22 @@ class LighthouseParticipantUpdateTable
     value,
   );
 
+  _is.ColumnValue<String, String> participantSecret(String? value) =>
+      _is.ColumnValue(
+        table.participantSecret,
+        value,
+      );
+
   _is.ColumnValue<bool, bool> isHost(bool value) => _is.ColumnValue(
     table.isHost,
     value,
   );
+
+  _is.ColumnValue<DateTime, DateTime> pendingTapAt(DateTime? value) =>
+      _is.ColumnValue(
+        table.pendingTapAt,
+        value,
+      );
 
   _is.ColumnValue<DateTime, DateTime> joinedAt(DateTime value) =>
       _is.ColumnValue(
@@ -204,10 +246,18 @@ class LighthouseParticipantTable extends _is.Table<int?> {
       'nickname',
       this,
     );
+    participantSecret = _is.ColumnString(
+      'participantSecret',
+      this,
+    );
     isHost = _is.ColumnBool(
       'isHost',
       this,
       hasDefault: true,
+    );
+    pendingTapAt = _is.ColumnDateTime(
+      'pendingTapAt',
+      this,
     );
     joinedAt = _is.ColumnDateTime(
       'joinedAt',
@@ -222,7 +272,11 @@ class LighthouseParticipantTable extends _is.Table<int?> {
 
   late final _is.ColumnString nickname;
 
+  late final _is.ColumnString participantSecret;
+
   late final _is.ColumnBool isHost;
+
+  late final _is.ColumnDateTime pendingTapAt;
 
   late final _is.ColumnDateTime joinedAt;
 
@@ -231,7 +285,9 @@ class LighthouseParticipantTable extends _is.Table<int?> {
     id,
     roomId,
     nickname,
+    participantSecret,
     isHost,
+    pendingTapAt,
     joinedAt,
   ];
 }

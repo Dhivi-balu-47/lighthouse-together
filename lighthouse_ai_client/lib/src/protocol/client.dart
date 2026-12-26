@@ -469,6 +469,20 @@ class EndpointLighthouse extends _isc.EndpointRef {
         {},
       );
 
+  _ida.Future<bool> tapLighthouse(
+    int roomId,
+    int participantId,
+    String participantToken,
+  ) => caller.callServerEndpoint<bool>(
+    'lighthouse',
+    'tapLighthouse',
+    {
+      'roomId': roomId,
+      'participantId': participantId,
+      'participantToken': participantToken,
+    },
+  );
+
   _ida.Future<_ifjdx5v4.LighthouseLobbySnapshot> startRoom(
     int roomId,
     int participantId,

@@ -3,5 +3,7 @@ table: lighthouse_participant
 fields:
   roomId: int, relation(parent=lighthouse_room, name=lighthouse_room_participants, onDelete=Cascade)
   nickname: String
+  participantSecret: String?, scope=serverOnly
   isHost: bool, default=false
+  pendingTapAt: DateTime?, scope=serverOnly
   joinedAt: DateTime, default=now

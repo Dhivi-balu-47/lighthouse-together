@@ -20,11 +20,13 @@ abstract class LighthouseLobbySnapshot
   LighthouseLobbySnapshot._({
     this.room,
     required this.participants,
-  });
+    int? pendingTapCount,
+  }) : pendingTapCount = pendingTapCount ?? 0;
 
   factory LighthouseLobbySnapshot({
     _i48wtc5f.LighthouseRoom? room,
     required List<_izwu928i.LighthouseParticipant> participants,
+    int? pendingTapCount,
   }) = _LighthouseLobbySnapshotImpl;
 
   factory LighthouseLobbySnapshot.fromJson(
@@ -40,12 +42,15 @@ abstract class LighthouseLobbySnapshot
           .deserialize<List<_izwu928i.LighthouseParticipant>>(
             jsonSerialization['participants'],
           ),
+      pendingTapCount: jsonSerialization['pendingTapCount'] as int?,
     );
   }
 
   _i48wtc5f.LighthouseRoom? room;
 
   List<_izwu928i.LighthouseParticipant> participants;
+
+  int pendingTapCount;
 
   /// Returns a shallow copy of this [LighthouseLobbySnapshot]
   /// with some or all fields replaced by the given arguments.
@@ -54,6 +59,7 @@ abstract class LighthouseLobbySnapshot
     _i48wtc5f.LighthouseRoom? room =
         const _UndefinedLighthouseLobbySnapshot$room(),
     List<_izwu928i.LighthouseParticipant>? participants,
+    int? pendingTapCount,
   });
   @override
   Map<String, dynamic> toJson() {
@@ -61,6 +67,7 @@ abstract class LighthouseLobbySnapshot
       '__className__': 'LighthouseLobbySnapshot',
       if (room != null) 'room': room?.toJson(),
       'participants': participants.toJson(valueToJson: (v) => v.toJson()),
+      'pendingTapCount': pendingTapCount,
     };
   }
 
@@ -72,6 +79,7 @@ abstract class LighthouseLobbySnapshot
       'participants': participants.toJson(
         valueToJson: (v) => v.toJsonForProtocol(),
       ),
+      'pendingTapCount': pendingTapCount,
     };
   }
 
@@ -90,9 +98,11 @@ class _LighthouseLobbySnapshotImpl extends LighthouseLobbySnapshot {
   _LighthouseLobbySnapshotImpl({
     _i48wtc5f.LighthouseRoom? room,
     required List<_izwu928i.LighthouseParticipant> participants,
+    int? pendingTapCount,
   }) : super._(
          room: room,
          participants: participants,
+         pendingTapCount: pendingTapCount,
        );
 
   /// Returns a shallow copy of this [LighthouseLobbySnapshot]
@@ -103,11 +113,13 @@ class _LighthouseLobbySnapshotImpl extends LighthouseLobbySnapshot {
     _i48wtc5f.LighthouseRoom? room =
         const _UndefinedLighthouseLobbySnapshot$room(),
     List<_izwu928i.LighthouseParticipant>? participants,
+    int? pendingTapCount,
   }) {
     return LighthouseLobbySnapshot(
       room: room is _is.UndefinedSentinel ? this.room?.copyWith() : room,
       participants:
           participants ?? this.participants.map((e0) => e0.copyWith()).toList(),
+      pendingTapCount: pendingTapCount ?? this.pendingTapCount,
     );
   }
 }

@@ -23,6 +23,7 @@ lighthouse:
   - createRoom:
   - joinRoom:
   - watchLobby:
+  - tapLighthouse:
   - startRoom:
   - endRoom:
 greeting:

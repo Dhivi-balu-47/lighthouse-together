@@ -2,3 +2,4 @@ class: LighthouseLobbySnapshot
 fields:
   room: LighthouseRoom?
   participants: List<LighthouseParticipant>
+  pendingTapCount: int, default=0

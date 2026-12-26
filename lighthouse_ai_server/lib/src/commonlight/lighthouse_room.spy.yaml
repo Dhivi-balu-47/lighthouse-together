@@ -5,6 +5,7 @@ fields:
   hostSecret: String?, scope=serverOnly
   hostParticipantId: int?
   state: LighthouseRoomState, default=waiting
+  syncCount: int, default=0
   createdAt: DateTime, default=now
   endedAt: DateTime?
   participants: List<LighthouseParticipant>?, relation(name=lighthouse_room_participants)

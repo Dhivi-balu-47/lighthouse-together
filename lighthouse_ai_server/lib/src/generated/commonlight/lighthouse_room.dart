@@ -25,10 +25,12 @@ abstract class LighthouseRoom
     this.hostSecret,
     this.hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     this.endedAt,
     this.participants,
   }) : state = state ?? _iqz0ydty.LighthouseRoomState.waiting,
+       syncCount = syncCount ?? 0,
        createdAt = createdAt ?? DateTime.now();
 
   factory LighthouseRoom({
@@ -37,6 +39,7 @@ abstract class LighthouseRoom
     String? hostSecret,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt,
     List<_izwu928i.LighthouseParticipant>? participants,
@@ -53,6 +56,7 @@ abstract class LighthouseRoom
           : _iqz0ydty.LighthouseRoomState.fromJson(
               (jsonSerialization['state'] as String),
             ),
+      syncCount: jsonSerialization['syncCount'] as int?,
       createdAt: jsonSerialization['createdAt'] == null
           ? null
           : _is.DateTimeJsonExtension.fromJson(jsonSerialization['createdAt']),
@@ -83,6 +87,8 @@ abstract class LighthouseRoom
 
   _iqz0ydty.LighthouseRoomState state;
 
+  int syncCount;
+
   DateTime createdAt;
 
   DateTime? endedAt;
@@ -101,6 +107,7 @@ abstract class LighthouseRoom
     String? hostSecret,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt = const _is.$UndefinedDateTime(),
     List<_izwu928i.LighthouseParticipant>? participants =
@@ -115,6 +122,7 @@ abstract class LighthouseRoom
       if (hostSecret != null) 'hostSecret': hostSecret,
       if (hostParticipantId != null) 'hostParticipantId': hostParticipantId,
       'state': state.toJson(),
+      'syncCount': syncCount,
       'createdAt': createdAt.toJson(),
       if (endedAt != null) 'endedAt': endedAt?.toJson(),
       if (participants != null)
@@ -130,6 +138,7 @@ abstract class LighthouseRoom
       'code': code,
       if (hostParticipantId != null) 'hostParticipantId': hostParticipantId,
       'state': state.toJson(),
+      'syncCount': syncCount,
       'createdAt': createdAt.toJson(),
       if (endedAt != null) 'endedAt': endedAt?.toJson(),
       if (participants != null)
@@ -178,6 +187,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
     String? hostSecret,
     int? hostParticipantId,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt,
     List<_izwu928i.LighthouseParticipant>? participants,
@@ -187,6 +197,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
          hostSecret: hostSecret,
          hostParticipantId: hostParticipantId,
          state: state,
+         syncCount: syncCount,
          createdAt: createdAt,
          endedAt: endedAt,
          participants: participants,
@@ -202,6 +213,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
     Object? hostSecret = _Undefined,
     Object? hostParticipantId = _Undefined,
     _iqz0ydty.LighthouseRoomState? state,
+    int? syncCount,
     DateTime? createdAt,
     DateTime? endedAt = const _is.$UndefinedDateTime(),
     List<_izwu928i.LighthouseParticipant>? participants =
@@ -215,6 +227,7 @@ class _LighthouseRoomImpl extends LighthouseRoom {
           ? hostParticipantId
           : this.hostParticipantId,
       state: state ?? this.state,
+      syncCount: syncCount ?? this.syncCount,
       createdAt: createdAt ?? this.createdAt,
       endedAt: endedAt is _is.UndefinedSentinel ? this.endedAt : endedAt,
       participants: participants is _is.UndefinedSentinel
@@ -245,6 +258,11 @@ class LighthouseRoomUpdateTable extends _is.UpdateTable<LighthouseRoomTable> {
   _is.ColumnValue<_iqz0ydty.LighthouseRoomState, _iqz0ydty.LighthouseRoomState>
   state(_iqz0ydty.LighthouseRoomState value) => _is.ColumnValue(
     table.state,
+    value,
+  );
+
+  _is.ColumnValue<int, int> syncCount(int value) => _is.ColumnValue(
+    table.syncCount,
     value,
   );
 
@@ -283,6 +301,11 @@ class LighthouseRoomTable extends _is.Table<int?> {
       _is.EnumSerialization.byName,
       hasDefault: true,
     );
+    syncCount = _is.ColumnInt(
+      'syncCount',
+      this,
+      hasDefault: true,
+    );
     createdAt = _is.ColumnDateTime(
       'createdAt',
       this,
@@ -303,6 +326,8 @@ class LighthouseRoomTable extends _is.Table<int?> {
   late final _is.ColumnInt hostParticipantId;
 
   late final _is.ColumnEnum<_iqz0ydty.LighthouseRoomState> state;
+
+  late final _is.ColumnInt syncCount;
 
   late final _is.ColumnDateTime createdAt;
 
@@ -355,6 +380,7 @@ class LighthouseRoomTable extends _is.Table<int?> {
     hostSecret,
     hostParticipantId,
     state,
+    syncCount,
     createdAt,
     endedAt,
   ];

@@ -2,4 +2,5 @@ class: LighthouseJoinResult
 fields:
   room: LighthouseRoom
   participant: LighthouseParticipant
+  participantToken: String
   hostToken: String?

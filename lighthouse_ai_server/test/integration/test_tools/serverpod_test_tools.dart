@@ -962,6 +962,43 @@ class _LighthouseEndpoint {
     return _localTestStreamManager.outputStreamController.stream;
   }
 
+  _ida.Future<bool> tapLighthouse(
+    _ist.TestSessionBuilder sessionBuilder,
+    int roomId,
+    int participantId,
+    String participantToken,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'lighthouse',
+            method: 'tapLighthouse',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'lighthouse',
+          methodName: 'tapLighthouse',
+          parameters: _ist.testObjectToJson({
+            'roomId': roomId,
+            'participantId': participantId,
+            'participantToken': participantToken,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
   _ida.Future<_i2sht90v.LighthouseLobbySnapshot> startRoom(
     _ist.TestSessionBuilder sessionBuilder,
     int roomId,
