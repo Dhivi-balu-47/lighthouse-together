@@ -283,6 +283,53 @@ class LighthouseEndpoint extends Endpoint {
     return _publishLobby(session, roomId);
   }
 
+  Future<LighthouseLobbySnapshot> startNewRound(
+    Session session,
+    int roomId,
+    int participantId,
+    String hostToken,
+  ) async {
+    await session.db.transaction((transaction) async {
+      final room = await _requireHost(
+        session,
+        roomId,
+        participantId,
+        hostToken,
+        transaction,
+      );
+      if (room.state != LighthouseRoomState.live) {
+        throw _error('roomNotLive', 'The room is not live.');
+      }
+      if (room.syncCount < _targetSyncCount) {
+        throw _error(
+          'roundNotComplete',
+          'Complete the current round before starting another.',
+        );
+      }
+
+      await LighthouseRoom.db.updateRow(
+        session,
+        room.copyWith(syncCount: 0),
+        transaction: transaction,
+      );
+      final participants = await LighthouseParticipant.db.find(
+        session,
+        where: (t) => t.roomId.equals(roomId),
+        transaction: transaction,
+      );
+      for (final participant in participants) {
+        if (participant.pendingTapAt != null) {
+          await LighthouseParticipant.db.updateRow(
+            session,
+            participant.copyWith(pendingTapAt: null),
+            transaction: transaction,
+          );
+        }
+      }
+    });
+    return _publishLobby(session, roomId);
+  }
+
   Future<LighthouseLobbySnapshot> endRoom(
     Session session,
     int roomId,

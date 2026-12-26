@@ -25,6 +25,7 @@ lighthouse:
   - watchLobby:
   - tapLighthouse:
   - startRoom:
+  - startNewRound:
   - endRoom:
 greeting:
   - hello:

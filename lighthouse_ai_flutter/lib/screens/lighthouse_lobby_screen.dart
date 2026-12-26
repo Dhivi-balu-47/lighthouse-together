@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lighthouse_ai_client/lighthouse_ai_client.dart';
@@ -52,6 +55,29 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
     }
   }
 
+  Future<void> _startNewRound() async {
+    final token = widget.result.hostToken;
+    final roomId = widget.result.room.id;
+    final participantId = widget.result.participant.id;
+    if (token == null || roomId == null || participantId == null) {
+      setState(() => _actionError = 'Host controls are unavailable.');
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _actionError = null;
+      _tapMessage = null;
+    });
+    try {
+      await client.lighthouse.startNewRound(roomId, participantId, token);
+    } catch (error) {
+      if (mounted) setState(() => _actionError = '$error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _tapLighthouse() async {
     final roomId = widget.result.room.id;
     final participantId = widget.result.participant.id;
@@ -71,9 +97,25 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
         participantId,
         widget.result.participantToken,
       );
+      final roundComplete =
+          ref
+              .read(
+                lighthouseLobbyProvider(
+                  LighthouseLobbyArguments(
+                    roomId: roomId,
+                    participantId: participantId,
+                  ),
+                ),
+              )
+              .valueOrNull
+              ?.room
+              ?.syncCount ==
+          5;
       if (mounted) {
         setState(() {
-          _tapMessage = syncCompleted
+          _tapMessage = roundComplete
+              ? null
+              : syncCompleted
               ? 'Perfect sync! The group meter is glowing brighter.'
               : 'Tap received. Waiting for the rest of the group.';
         });
@@ -96,6 +138,19 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
           participantId: participantId,
         ),
       ),
+    );
+    ref.listen(
+      lighthouseLobbyProvider(
+        LighthouseLobbyArguments(
+          roomId: roomId,
+          participantId: participantId,
+        ),
+      ),
+      (previous, next) {
+        if (next.valueOrNull?.room?.syncCount == 5 && _tapMessage != null) {
+          setState(() => _tapMessage = null);
+        }
+      },
     );
 
     return Scaffold(
@@ -140,6 +195,17 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
                     isHost &&
                     (room.state == LighthouseRoomState.waiting ||
                         room.state == LighthouseRoomState.live);
+
+                if (room.state == LighthouseRoomState.live &&
+                    room.syncCount >= 5) {
+                  return _RoundResultView(
+                    isHost: isHost,
+                    busy: _busy,
+                    error: _actionError,
+                    onStartNewRound: _startNewRound,
+                    onEndRoom: () => _changeRoomState(false),
+                  );
+                }
 
                 return ListView(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -311,6 +377,212 @@ class _LighthouseLobbyScreenState extends ConsumerState<LighthouseLobbyScreen> {
       ),
     );
   }
+}
+
+class _RoundResultView extends StatefulWidget {
+  const _RoundResultView({
+    required this.isHost,
+    required this.busy,
+    required this.error,
+    required this.onStartNewRound,
+    required this.onEndRoom,
+  });
+
+  final bool isHost;
+  final bool busy;
+  final String? error;
+  final VoidCallback onStartNewRound;
+  final VoidCallback onEndRoom;
+
+  @override
+  State<_RoundResultView> createState() => _RoundResultViewState();
+}
+
+class _RoundResultViewState extends State<_RoundResultView>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _animation = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 12, 24, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 300,
+                height: 230,
+                child: AnimatedBuilder(
+                  animation: _animation,
+                  builder: (context, child) => CustomPaint(
+                    painter: _LighthouseWavePainter(_animation.value),
+                    child: child,
+                  ),
+                  child: const Align(
+                    alignment: Alignment(0, 0.46),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.wb_twilight_rounded,
+                          size: 70,
+                          color: Color(0xFFD7B46A),
+                        ),
+                        Icon(
+                          Icons.water_rounded,
+                          size: 34,
+                          color: Color(0xFF79A7A8),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'THE LIGHT IS ALIVE',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Color(0xFFD7B46A),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2.2,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Five perfect syncs.\nOne shared light.',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  color: const Color(0xFFF7F1DF),
+                  fontWeight: FontWeight.w900,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'You brought the group light to life.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Color(0xFFB9C7CC), fontSize: 16),
+              ),
+              const SizedBox(height: 24),
+              if (widget.isHost) ...[
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: widget.busy ? null : widget.onStartNewRound,
+                    icon: const Icon(Icons.replay_rounded),
+                    label: Text(
+                      widget.busy ? 'Starting…' : 'Start a new round',
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: widget.busy ? null : widget.onEndRoom,
+                    icon: const Icon(Icons.stop_circle_outlined),
+                    label: const Text('End room'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: const Color(0xFFD7B46A),
+                      side: const BorderSide(color: Color(0xFFD7B46A)),
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                  ),
+                ),
+              ] else
+                const Text(
+                  'The host can start another round or end the room.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Color(0xFFB9C7CC)),
+                ),
+              if (widget.error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  widget.error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Color(0xFFFFB4AB)),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LighthouseWavePainter extends CustomPainter {
+  const _LighthouseWavePainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final origin = Offset(size.width / 2, size.height * 0.57);
+    final sweep = (progress - 0.5) * 1.25;
+    final beamLength = size.height * 0.74;
+    final leftAngle = -math.pi / 2 + sweep - 0.16;
+    final rightAngle = -math.pi / 2 + sweep + 0.16;
+    final beam = Path()
+      ..moveTo(origin.dx, origin.dy)
+      ..lineTo(
+        origin.dx + math.cos(leftAngle) * beamLength,
+        origin.dy + math.sin(leftAngle) * beamLength,
+      )
+      ..lineTo(
+        origin.dx + math.cos(rightAngle) * beamLength,
+        origin.dy + math.sin(rightAngle) * beamLength,
+      )
+      ..close();
+    final middle = Offset(
+      origin.dx + math.cos(-math.pi / 2 + sweep) * beamLength,
+      origin.dy + math.sin(-math.pi / 2 + sweep) * beamLength,
+    );
+    canvas.drawPath(
+      beam,
+      Paint()
+        ..shader = ui.Gradient.linear(
+          origin,
+          middle,
+          const [Color(0x55D7B46A), Color(0x00D7B46A)],
+        ),
+    );
+
+    final waveAlpha = 0.08 + math.sin(progress * math.pi) * 0.14;
+    final wavePaint = Paint()
+      ..color = Color.fromRGBO(121, 167, 168, waveAlpha)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (var index = 0; index < 3; index++) {
+      final width = 72.0 + index * 28;
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: Offset(size.width / 2, size.height * 0.88),
+          width: width,
+          height: 12 + index * 3,
+        ),
+        wavePaint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LighthouseWavePainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 class _TapRoundCard extends StatelessWidget {

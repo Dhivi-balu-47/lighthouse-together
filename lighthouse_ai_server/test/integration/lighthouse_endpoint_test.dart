@@ -337,7 +337,7 @@ void main() {
     );
 
     test(
-      'when five syncs complete then further taps are rejected',
+      'when five syncs complete then late joiners see the result and the host can restart',
       () async {
         final host = await endpoints.lighthouse.createRoom(
           sessionBuilder,
@@ -353,6 +353,22 @@ void main() {
           host.room.id!,
           host.participant.id!,
           host.hostToken!,
+        );
+
+        await expectLater(
+          endpoints.lighthouse.startNewRound(
+            sessionBuilder,
+            host.room.id!,
+            host.participant.id!,
+            host.hostToken!,
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'roundNotComplete',
+            ),
+          ),
         );
 
         for (var sync = 0; sync < 5; sync++) {
@@ -376,6 +392,21 @@ void main() {
           );
         }
 
+        final lateJoiner = await endpoints.lighthouse.joinRoom(
+          sessionBuilder,
+          host.room.code,
+          'Late arrival',
+        );
+        final completedSnapshot = await endpoints.lighthouse
+            .watchLobby(
+              sessionBuilder,
+              host.room.id!,
+              lateJoiner.participant.id!,
+            )
+            .first;
+        expect(completedSnapshot.room?.syncCount, 5);
+        expect(completedSnapshot.pendingTapCount, 0);
+
         await expectLater(
           endpoints.lighthouse.tapLighthouse(
             sessionBuilder,
@@ -391,6 +422,32 @@ void main() {
             ),
           ),
         );
+
+        await expectLater(
+          endpoints.lighthouse.startNewRound(
+            sessionBuilder,
+            host.room.id!,
+            lateJoiner.participant.id!,
+            host.hostToken!,
+          ),
+          throwsA(
+            isA<LighthouseException>().having(
+              (error) => error.code,
+              'code',
+              'notRoomHost',
+            ),
+          ),
+        );
+
+        final nextRound = await endpoints.lighthouse.startNewRound(
+          sessionBuilder,
+          host.room.id!,
+          host.participant.id!,
+          host.hostToken!,
+        );
+        expect(nextRound.room?.state, LighthouseRoomState.live);
+        expect(nextRound.room?.syncCount, 0);
+        expect(nextRound.pendingTapCount, 0);
       },
     );
 

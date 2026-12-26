@@ -619,6 +619,38 @@ class Endpoints extends _is.EndpointDispatch {
                         params['hostToken'],
                       ),
         ),
+        'startNewRound': _is.MethodConnector(
+          name: 'startNewRound',
+          params: {
+            'roomId': _is.ParameterDescription(
+              name: 'roomId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'participantId': _is.ParameterDescription(
+              name: 'participantId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'hostToken': _is.ParameterDescription(
+              name: 'hostToken',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['lighthouse'] as _itqcbdf4.LighthouseEndpoint)
+                      .startNewRound(
+                        session,
+                        params['roomId'],
+                        params['participantId'],
+                        params['hostToken'],
+                      ),
+        ),
         'endRoom': _is.MethodConnector(
           name: 'endRoom',
           params: {

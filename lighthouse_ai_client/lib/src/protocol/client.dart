@@ -497,6 +497,20 @@ class EndpointLighthouse extends _isc.EndpointRef {
     },
   );
 
+  _ida.Future<_ifjdx5v4.LighthouseLobbySnapshot> startNewRound(
+    int roomId,
+    int participantId,
+    String hostToken,
+  ) => caller.callServerEndpoint<_ifjdx5v4.LighthouseLobbySnapshot>(
+    'lighthouse',
+    'startNewRound',
+    {
+      'roomId': roomId,
+      'participantId': participantId,
+      'hostToken': hostToken,
+    },
+  );
+
   _ida.Future<_ifjdx5v4.LighthouseLobbySnapshot> endRoom(
     int roomId,
     int participantId,
